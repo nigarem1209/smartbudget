@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family — Smart Budget AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">💰</div><div><div class="sidebar-logo-text">Smart Budget</div><div class="sidebar-logo-sub">AI Platform</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">ASOSIY</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Bosh sahifa</a>
+      <a href="transactions.html" class="nav-item"><span class="nav-icon">💳</span> Tranzaksiyalar</a>
+      <a href="expenses.html" class="nav-item"><span class="nav-icon">💸</span> Xarajatlar</a>
+      <a href="goals.html" class="nav-item"><span class="nav-icon">🎯</span> Maqsadlar</a>
+      <div class="nav-section-title" style="margin-top:.5rem;">SUN'IY INTELLEKT</div>
+      <a href="ai-chat.html" class="nav-item"><span class="nav-icon">🤖</span> AI Chat</a>
+      <a href="analytics.html" class="nav-item"><span class="nav-icon">📈</span> Tahlil va Prognoz</a>
+      <div class="nav-section-title" style="margin-top:.5rem;">BOSHQA</div>
+      <a href="family.html" class="nav-item active"><span class="nav-icon">👨‍👩‍👧</span> Oila Budjeti</a>
+      <a href="notifications.html" class="nav-item"><span class="nav-icon">🔔</span> Bildirishnomalar</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Sozlamalar</a>
+    </nav>
+    <div class="sidebar-footer"><div class="user-mini"><div class="user-avatar" id="sidebarAvatar">U</div><div><div class="user-name" id="sidebarName">Foydalanuvchi</div><div class="user-plan">Free Plan</div></div></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <button class="topbar-btn d-md-none" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+      <div class="topbar-title"><h2>👨‍👩‍👧 Oila Budjeti</h2><p>Oila a'zolari bilan hamkorlikda boshqarish</p></div>
+    </div>
+
+    <div class="page-content">
+      <div id="noFamily" style="display:none;">
+        <div class="card-glass p-5 text-center">
+           <div style="font-size:4rem;margin-bottom:1.5rem;">👨‍👩‍👧‍👦</div>
+           <h3>Oila budjeti guruhini yarating</h3>
+           <p class="text-muted mx-auto" style="max-width:500px;">Budjetni birgalikda boshqaring, umumiy maqsadlar sari harakat qiling va xarajatlarni real vaqt rejimida nazorat qiling.</p>
+           <div class="mt-4">
+              <input type="text" class="form-control mx-auto mb-3" id="familyName" placeholder="Oila nomi (masalan: Alimovlar)" style="max-width:300px;">
+              <button class="btn-gradient" onclick="createFamily()">Guruh yaratish</button>
+           </div>
+           <div class="mt-4 pt-4 border-top" style="border-color:var(--glass-border)!important">
+              <p class="text-muted small">Yoki mavjud guruhga qo'shiling:</p>
+              <div class="d-flex justify-content-center gap-2">
+                 <input type="text" class="form-control" id="inviteCode" placeholder="Taklif kodi" style="max-width:150px;">
+                 <button class="btn btn-outline-primary" style="border-radius:12px;" onclick="joinFamily()">Qo'shilish</button>
+              </div>
+           </div>
+        </div>
+      </div>
+
+      <div id="hasFamily" style="display:none;">
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="card-glass p-4">
+               <div class="d-flex align-items-center justify-content-between mb-4">
+                  <h4 id="displayFamilyName">Oila nomi</h4>
+                  <div class="p-2 px-3 rounded-pill" style="background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2)">
+                     <span style="font-size:.8rem;color:var(--text-muted)">Taklif kodi: </span>
+                     <strong style="color:var(--accent-primary)" id="displayInviteCode">CODE</strong>
+                     <button class="btn btn-sm btn-ghost ms-2" onclick="copyCode()"><i class="fa fa-copy"></i></button>
+                  </div>
+               </div>
+               <div id="familyMembers" class="row g-3">
+                  <!-- Members -->
+               </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+             <div class="card-glass p-4" style="background:var(--gradient-primary);color:#fff;border:none;">
+                <h5>📈 Oila xarajatlari</h5>
+                <p class="small opacity-75">Barcha a'zolar tomonidan qilingan xarajatlar tahlili tez kunda qo'shiladi.</p>
+                <div class="display-5 font-weight-bold">0 so'm</div>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/api.js"></script>
+<script>
+requireAuth();
+let currentFamily = null;
+
+async function loadData() {
+  try {
+    const user = await API.get('/auth/me/');
+    document.getElementById('sidebarName').textContent = user.first_name || user.email.split('@')[0];
+    document.getElementById('sidebarAvatar').textContent = (user.first_name || user.email)[0].toUpperCase();
+    
+    const families = await API.get('/family/');
+    if (families && families.length > 0) {
+      currentFamily = families[0];
+      showFamily(currentFamily);
+    } else {
+      document.getElementById('noFamily').style.display = 'block';
+    }
+  } catch(e) {}
+}
+
+function showFamily(f) {
+  document.getElementById('noFamily').style.display = 'none';
+  document.getElementById('hasFamily').style.display = 'block';
+  document.getElementById('displayFamilyName').textContent = f.name;
+  document.getElementById('displayInviteCode').textContent = f.invite_code;
+  
+  const container = document.getElementById('familyMembers');
+  container.innerHTML = f.members.map(m => `
+    <div class="col-md-6">
+       <div class="card-glass p-3 d-flex align-items-center gap-3">
+          <div class="user-avatar" style="width:50px;height:50px;font-size:1.2rem;">${(m.user_name || m.user_email)[0].toUpperCase()}</div>
+          <div>
+             <div style="font-weight:600;color:var(--text-primary)">${m.user_name || m.user_email}</div>
+             <div style="font-size:.75rem;color:var(--text-muted)">${m.role === 'father' ? '👨‍💼 Boshliq' : m.role === 'mother' ? '👩‍💼 Hamkor' : '👤 A\'zo'}</div>
+          </div>
+       </div>
+    </div>
+  `).join('');
+}
+
+async function createFamily() {
+  const name = document.getElementById('familyName').value;
+  if (!name) return alert('Oila nomini kiriting!');
+  try {
+    const res = await API.post('/family/', { name });
+    showFamily(res);
+    alert('✅ Oila guruhi yaratildi!');
+  } catch(e) { alert('Xato: ' + e.message); }
+}
+
+async function joinFamily() {
+  const code = document.getElementById('inviteCode').value;
+  if (!code) return alert('Taklif kodini kiriting!');
+  try {
+    const res = await API.post('/family/join/', { invite_code: code });
+    showFamily(res.family);
+    alert('✅ Guruhga qo\'shildingiz!');
+  } catch(e) { alert('Xato: ' + e.message); }
+}
+
+function copyCode() {
+  const code = document.getElementById('displayInviteCode').textContent;
+  navigator.clipboard.writeText(code);
+  alert('Nusxalandi: ' + code);
+}
+
+loadData();
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('mobile-open');document.getElementById('sidebarOverlay').classList.toggle('active');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('mobile-open');document.getElementById('sidebarOverlay').classList.remove('active');}
+</script>
+</body>
+</html>
+

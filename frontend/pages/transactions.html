@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tranzaksiyalar — Smart Budget AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<div class="app-layout">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">💰</div><div><div class="sidebar-logo-text">Smart Budget</div><div class="sidebar-logo-sub">AI Platform</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">ASOSIY</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Bosh sahifa</a>
+      <a href="transactions.html" class="nav-item active"><span class="nav-icon">💳</span> Tranzaksiyalar</a>
+      <a href="expenses.html" class="nav-item"><span class="nav-icon">💸</span> Xarajatlar</a>
+      <a href="goals.html" class="nav-item"><span class="nav-icon">🎯</span> Maqsadlar</a>
+      <div class="nav-section-title" style="margin-top:.5rem;">SUN'IY INTELLEKT</div>
+      <a href="ai-chat.html" class="nav-item"><span class="nav-icon">🤖</span> AI Chat</a>
+      <a href="analytics.html" class="nav-item"><span class="nav-icon">📈</span> Tahlil va Prognoz</a>
+      <div class="nav-section-title" style="margin-top:.5rem;">BOSHQA</div>
+      <a href="family.html" class="nav-item"><span class="nav-icon">👨‍👩‍👧</span> Oila Budjeti</a>
+      <a href="notifications.html" class="nav-item"><span class="nav-icon">🔔</span> Bildirishnomalar</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Sozlamalar</a>
+    </nav>
+    <div class="sidebar-footer"><div class="user-mini"><div class="user-avatar" id="sidebarAvatar">U</div><div><div class="user-name" id="sidebarName">Foydalanuvchi</div><div class="user-plan">Free Plan</div></div></div></div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <button class="topbar-btn d-md-none" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+      <div class="topbar-title"><h2>💳 Tranzaksiyalar</h2><p>Barcha kirim va chiqimlar</p></div>
+      <div class="topbar-actions">
+        <button class="btn-gradient" onclick="showAddModal()" style="padding:.6rem 1.2rem;border-radius:12px;font-size:.875rem;"><i class="fa fa-plus me-1"></i> Qo'shish</button>
+        <button class="topbar-btn" onclick="toggleTheme()"><i class="fa fa-moon"></i></button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- Filters -->
+      <div class="card-glass p-3 mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-3">
+            <input type="text" class="form-control" id="searchInput" placeholder="🔍 Qidirish..." oninput="filterTxns()" style="background:var(--input-bg);border:1px solid var(--input-border);border-radius:10px;color:var(--text-primary);padding:.6rem .9rem;">
+          </div>
+          <div class="col-md-2">
+            <select class="form-select" id="typeFilter" onchange="filterTxns()" style="background:var(--input-bg);border:1px solid var(--input-border);border-radius:10px;color:var(--text-primary);">
+              <option value="">Barchasi</option>
+              <option value="income">💰 Daromad</option>
+              <option value="expense">💸 Xarajat</option>
+              <option value="transfer">🔄 O'tkazma</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select class="form-select" id="paymentFilter" onchange="filterTxns()" style="background:var(--input-bg);border:1px solid var(--input-border);border-radius:10px;color:var(--text-primary);">
+              <option value="">To'lov turi</option>
+              <option value="card">💳 Karta</option>
+              <option value="cash">💵 Naqd</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <input type="date" class="form-control" id="dateFrom" onchange="filterTxns()" style="background:var(--input-bg);border:1px solid var(--input-border);border-radius:10px;color:var(--text-primary);">
+          </div>
+          <div class="col-md-2">
+            <input type="date" class="form-control" id="dateTo" onchange="filterTxns()" style="background:var(--input-bg);border:1px solid var(--input-border);border-radius:10px;color:var(--text-primary);">
+          </div>
+          <div class="col-md-1">
+            <button class="btn-ghost w-100" onclick="clearFilters()" style="padding:.6rem;border-radius:10px;font-size:.8rem;">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="row g-3 mb-4" id="txnSummary">
+        <div class="col-4"><div class="card-glass p-3 text-center"><div style="font-size:.75rem;color:var(--text-muted)">Jami kirım</div><div style="font-size:1.3rem;font-weight:700;color:var(--accent-success)" id="sumIncome">—</div></div></div>
+        <div class="col-4"><div class="card-glass p-3 text-center"><div style="font-size:.75rem;color:var(--text-muted)">Jami chiqım</div><div style="font-size:1.3rem;font-weight:700;color:var(--accent-danger)" id="sumExpense">—</div></div></div>
+        <div class="col-4"><div class="card-glass p-3 text-center"><div style="font-size:.75rem;color:var(--text-muted)">Tranzaksiyalar</div><div style="font-size:1.3rem;font-weight:700;color:var(--accent-primary)" id="txnCount">—</div></div></div>
+      </div>
+
+      <!-- Transactions Table -->
+      <div class="card-glass">
+        <div class="p-4 border-bottom d-flex align-items-center justify-content-between" style="border-color:var(--glass-border)!important">
+          <div class="section-title">Tranzaksiyalar ro'yxati</div>
+          <div style="font-size:.8rem;color:var(--text-muted)" id="txnTotal">0 ta natija</div>
+        </div>
+        <div id="txnList" class="p-3">
+          <div class="text-center py-5"><div class="spinner-border" style="color:var(--accent-primary)" role="status"></div></div>
+        </div>
+        <div class="p-3 border-top d-flex justify-content-center gap-2" style="border-color:var(--glass-border)!important" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Transaction Modal -->
+<div class="modal fade modal-glass" id="addModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" style="color:var(--text-primary)" id="modalTitle">Tranzaksiya qo'shish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="d-flex gap-2">
+              <button class="btn-gradient flex-1 typeBtn" id="btnExpense" onclick="setModalType('expense')" style="flex:1">💸 Xarajat</button>
+              <button class="btn-ghost flex-1 typeBtn" id="btnIncome" onclick="setModalType('income')" style="flex:1">💰 Daromad</button>
+              <button class="btn-ghost flex-1 typeBtn" id="btnTransfer" onclick="setModalType('transfer')" style="flex:1">🔄 O'tkazma</button>
+            </div>
+          </div>
+          <div class="col-md-8"><label class="form-label">Sarlavha *</label><input type="text" class="form-control" id="mTitle" placeholder="Masalan: Korzinka, Maosh..."></div>
+          <div class="col-md-4"><label class="form-label">Summa (so'm) *</label><input type="number" class="form-control" id="mAmount" placeholder="0"></div>
+          <div class="col-md-6"><label class="form-label">Sana *</label><input type="date" class="form-control" id="mDate"></div>
+          <div class="col-md-6"><label class="form-label">To'lov turi</label><select class="form-select" id="mPayment"><option value="card">💳 Karta</option><option value="cash">💵 Naqd pul</option><option value="online">🌐 Online</option></select></div>
+          <div class="col-md-6"><label class="form-label">Do'kon / Kompaniya</label><input type="text" class="form-control" id="mMerchant" placeholder="Ixtiyoriy"></div>
+          <div class="col-md-6"><label class="form-label">Joylashuv</label><input type="text" class="form-control" id="mLocation" placeholder="Ixtiyoriy"></div>
+          <div class="col-12"><label class="form-label">Izoh</label><textarea class="form-control" id="mNote" rows="2" placeholder="Qisqacha izoh..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-bs-dismiss="modal">Bekor qilish</button>
+        <button class="btn-gradient" onclick="saveTxn()"><i class="fa fa-save me-1"></i> Saqlash</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/api.js"></script>
+<script>
+requireAuth();
+let allTxns = [], filteredTxns = [], currentPage = 1, perPage = 15, editId = null, modalType = 'expense';
+
+// Demo data
+const demoData = [
+  {id:'1',title:'Korzinka',amount:'185000',transaction_type:'expense',payment_method:'card',category_name:'Oziq-ovqat',category_icon:'🍕',category_color:'#6366f1',transaction_date:new Date().toISOString(),merchant_name:'Korzinka'},
+  {id:'2',title:'Maosh',amount:'8500000',transaction_type:'income',payment_method:'card',category_name:'Daromad',category_icon:'💰',category_color:'#10b981',transaction_date:new Date().toISOString(),merchant_name:'Ish joyi'},
+  {id:'3',title:'Yandex Go',amount:'35000',transaction_type:'expense',payment_method:'card',category_name:'Transport',category_icon:'🚗',category_color:'#8b5cf6',transaction_date:new Date().toISOString()},
+  {id:'4',title:'Beeline',amount:'65000',transaction_type:'expense',payment_method:'card',category_name:'Aloqa',category_icon:'📱',category_color:'#06b6d4',transaction_date:new Date().toISOString()},
+  {id:'5',title:'ATTO',amount:'18000',transaction_type:'expense',payment_method:'cash',category_name:'Transport',category_icon:'🚌',category_color:'#8b5cf6',transaction_date:new Date().toISOString()},
+  {id:'6',title:'Uzum Market',amount:'450000',transaction_type:'expense',payment_method:'card',category_name:'Oziq-ovqat',category_icon:'🛒',category_color:'#6366f1',transaction_date:new Date().toISOString()},
+  {id:'7',title:'Netflix',amount:'75000',transaction_type:'expense',payment_method:'card',category_name:'Ko\'ngil ochar',category_icon:'🎮',category_color:'#f59e0b',transaction_date:new Date().toISOString()},
+  {id:'8',title:'Dorixona',amount:'85000',transaction_type:'expense',payment_method:'cash',category_name:'Salomatlik',category_icon:'💊',category_color:'#10b981',transaction_date:new Date().toISOString()},
+];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  loadUser();
+  document.getElementById('mDate').value = new Date().toISOString().split('T')[0];
+  await loadTxns();
+});
+
+async function loadUser() {
+  try {
+    const u = await API.get('/auth/me/');
+    document.getElementById('sidebarName').textContent = u.first_name || u.email.split('@')[0];
+    document.getElementById('sidebarAvatar').textContent = (u.first_name || u.email)[0].toUpperCase();
+  } catch(e) {}
+}
+
+async function loadTxns() {
+  try {
+    const data = await API.get('/transactions/?page_size=100');
+    allTxns = data.results && data.results.length > 0 ? data.results : demoData;
+  } catch(e) { allTxns = demoData; }
+  filteredTxns = [...allTxns];
+  renderTxns();
+  updateSummary();
+}
+
+function filterTxns() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value;
+  const payment = document.getElementById('paymentFilter').value;
+  const from = document.getElementById('dateFrom').value;
+  const to = document.getElementById('dateTo').value;
+
+  filteredTxns = allTxns.filter(t => {
+    if (q && !t.title.toLowerCase().includes(q) && !(t.category_name||'').toLowerCase().includes(q)) return false;
+    if (type && t.transaction_type !== type) return false;
+    if (payment && t.payment_method !== payment) return false;
+    if (from && t.transaction_date.split('T')[0] < from) return false;
+    if (to && t.transaction_date.split('T')[0] > to) return false;
+    return true;
+  });
+  currentPage = 1;
+  renderTxns();
+  updateSummary();
+}
+
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('typeFilter').value = '';
+  document.getElementById('paymentFilter').value = '';
+  document.getElementById('dateFrom').value = '';
+  document.getElementById('dateTo').value = '';
+  filteredTxns = [...allTxns];
+  renderTxns();
+  updateSummary();
+}
+
+function updateSummary() {
+  const income = filteredTxns.filter(t=>t.transaction_type==='income').reduce((a,t)=>a+parseFloat(t.amount),0);
+  const expense = filteredTxns.filter(t=>t.transaction_type==='expense').reduce((a,t)=>a+parseFloat(t.amount),0);
+  document.getElementById('sumIncome').textContent = formatMoney(income) + " so'm";
+  document.getElementById('sumExpense').textContent = formatMoney(expense) + " so'm";
+  document.getElementById('txnCount').textContent = filteredTxns.length;
+  document.getElementById('txnTotal').textContent = filteredTxns.length + ' ta natija';
+}
+
+function renderTxns() {
+  const start = (currentPage-1)*perPage;
+  const page = filteredTxns.slice(start, start+perPage);
+  const container = document.getElementById('txnList');
+
+  if (page.length === 0) {
+    container.innerHTML = `<div class="text-center py-5"><div style="font-size:3rem">🔍</div><p style="color:var(--text-muted)">Tranzaksiya topilmadi</p></div>`;
+    renderPagination();
+    return;
+  }
+
+  container.innerHTML = page.map(t => `
+    <div class="txn-item" style="border-bottom:1px solid var(--glass-border)">
+      <div class="txn-icon" style="background:${(t.category_color||'#6366f1')}22">${t.category_icon||'💳'}</div>
+      <div class="txn-info">
+        <div class="txn-title">${t.title}</div>
+        <div class="txn-sub">${t.category_name||'—'} · ${t.payment_method==='card'?'💳 Karta':'💵 Naqd'} · ${formatDate(t.transaction_date)}</div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="txn-amount ${t.transaction_type==='income'?'income':'expense'}">
+          ${t.transaction_type==='income'?'+':'-'}${formatMoney(Math.abs(parseFloat(t.amount)))} so'm
+        </div>
+        <div class="d-flex gap-1">
+          <button onclick="editTxn('${t.id}')" class="btn-ghost" style="padding:.35rem .6rem;font-size:.75rem;border-radius:8px;" title="Tahrirlash"><i class="fa fa-edit"></i></button>
+          <button onclick="deleteTxn('${t.id}')" class="btn-ghost" style="padding:.35rem .6rem;font-size:.75rem;border-radius:8px;color:var(--accent-danger)" title="O'chirish"><i class="fa fa-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredTxns.length / perPage);
+  const el = document.getElementById('pagination');
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let html = '';
+  for (let i = 1; i <= total; i++) {
+    html += `<button onclick="goPage(${i})" class="${i===currentPage?'btn-gradient':'btn-ghost'}" style="padding:.4rem .8rem;font-size:.8rem;border-radius:8px;">${i}</button>`;
+  }
+  el.innerHTML = html;
+}
+
+function goPage(p) { currentPage = p; renderTxns(); }
+
+function showAddModal(id = null) {
+  editId = id;
+  document.getElementById('modalTitle').textContent = id ? 'Tahrirlash' : "Tranzaksiya qo'shish";
+  if (!id) { document.getElementById('mTitle').value=''; document.getElementById('mAmount').value=''; document.getElementById('mNote').value=''; document.getElementById('mMerchant').value=''; document.getElementById('mLocation').value=''; setModalType('expense'); }
+  new bootstrap.Modal(document.getElementById('addModal')).show();
+}
+
+function setModalType(type) {
+  modalType = type;
+  ['expense','income','transfer'].forEach(t => {
+    document.getElementById('btn'+t.charAt(0).toUpperCase()+t.slice(1)).className = t===type?'btn-gradient flex-1 typeBtn':'btn-ghost flex-1 typeBtn';
+  });
+}
+
+async function saveTxn() {
+  const title = document.getElementById('mTitle').value;
+  const amount = document.getElementById('mAmount').value;
+  const date = document.getElementById('mDate').value;
+  if (!title || !amount) return alert('Sarlavha va summani kiriting!');
+  const body = { title, amount, transaction_type: modalType, payment_method: document.getElementById('mPayment').value, transaction_date: date+'T12:00:00Z', description: document.getElementById('mNote').value, merchant_name: document.getElementById('mMerchant').value };
+  try {
+    if (editId) await API.patch(`/transactions/${editId}/`, body);
+    else await API.post('/transactions/', body);
+    bootstrap.Modal.getInstance(document.getElementById('addModal')).hide();
+    await loadTxns();
+  } catch(e) { alert('Xatolik: '+e.message); }
+}
+
+function editTxn(id) {
+  const t = allTxns.find(x=>x.id===id||x.id===parseInt(id));
+  if (!t) return;
+  editId = id;
+  document.getElementById('mTitle').value = t.title;
+  document.getElementById('mAmount').value = t.amount;
+  document.getElementById('mDate').value = t.transaction_date.split('T')[0];
+  document.getElementById('mPayment').value = t.payment_method;
+  document.getElementById('mNote').value = t.description||'';
+  setModalType(t.transaction_type);
+  document.getElementById('modalTitle').textContent = 'Tahrirlash';
+  new bootstrap.Modal(document.getElementById('addModal')).show();
+}
+
+async function deleteTxn(id) {
+  if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await API.delete(`/transactions/${id}/`);
+    await loadTxns();
+  } catch(e) { allTxns = allTxns.filter(t=>t.id!==id); filteredTxns=filteredTxns.filter(t=>t.id!==id); renderTxns(); updateSummary(); }
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('mobile-open');document.getElementById('sidebarOverlay').classList.toggle('active');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('mobile-open');document.getElementById('sidebarOverlay').classList.remove('active');}
+</script>
+</body>
+</html>
+

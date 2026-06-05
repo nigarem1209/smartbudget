@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat — Smart Budget AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<style>
+.chat-layout{display:flex;height:calc(100vh - var(--topbar-height));flex-direction:column;}
+.chat-messages{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:.75rem;}
+.chat-input-area{padding:1rem 1.5rem;border-top:1px solid var(--glass-border);background:var(--glass-bg);backdrop-filter:blur(20px);}
+.chat-input-row{display:flex;gap:.75rem;align-items:flex-end;}
+.chat-textarea{flex:1;background:var(--input-bg);border:1px solid var(--input-border);border-radius:16px;color:var(--text-primary);padding:.85rem 1.1rem;font-size:.9rem;resize:none;max-height:150px;font-family:'Inter',sans-serif;transition:all .3s;}
+.chat-textarea:focus{outline:none;border-color:var(--accent-primary);box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+.chat-send-btn{width:48px;height:48px;border-radius:50%;background:var(--gradient-primary);border:none;color:#fff;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chat-send-btn:hover{transform:scale(1.1);box-shadow:0 4px 15px rgba(99,102,241,.4);}
+.chat-send-btn:disabled{opacity:.5;transform:none;}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;}
+.quick-prompt{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:20px;padding:.4rem .9rem;font-size:.78rem;color:var(--text-secondary);cursor:pointer;transition:all .3s;white-space:nowrap;}
+.quick-prompt:hover{background:var(--glass-hover);color:var(--accent-primary);border-color:var(--accent-primary);}
+.typing-indicator{display:flex;gap:5px;align-items:center;padding:.75rem 1rem;}
+.typing-dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted);animation:typing 1.4s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+.msg-time{font-size:.65rem;color:var(--text-muted);margin-top:4px;text-align:right;}
+.msg-time.ai{text-align:left;}
+.chat-sidebar{width:280px;border-right:1px solid var(--glass-border);padding:1.5rem;background:var(--glass-bg);overflow-y:auto;}
+.chat-container{display:flex;height:100%;overflow:hidden;}
+.chat-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-prompt-group{margin-bottom:1.5rem;}
+.sidebar-prompt-title{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:.75rem;}
+.sidebar-prompt-btn{display:block;width:100%;text-align:left;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:.6rem .85rem;color:var(--text-secondary);font-size:.82rem;cursor:pointer;margin-bottom:.4rem;transition:all .3s;}
+.sidebar-prompt-btn:hover{background:var(--glass-hover);color:var(--accent-primary);border-color:rgba(99,102,241,.3);transform:translateX(3px);}
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">💰</div>
+      <div><div class="sidebar-logo-text">Smart Budget</div><div class="sidebar-logo-sub">AI Platform</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">ASOSIY</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Bosh sahifa</a>
+      <a href="transactions.html" class="nav-item"><span class="nav-icon">💳</span> Tranzaksiyalar</a>
+      <a href="expenses.html" class="nav-item"><span class="nav-icon">💸</span> Xarajatlar</a>
+      <a href="goals.html" class="nav-item"><span class="nav-icon">🎯</span> Maqsadlar</a>
+      <div class="nav-section-title" style="margin-top:.5rem;">SUN'IY INTELLEKT</div>
+      <a href="ai-chat.html" class="nav-item active"><span class="nav-icon">🤖</span> AI Chat</a>
+      <a href="analytics.html" class="nav-item"><span class="nav-icon">📈</span> Tahlil va Prognoz</a>
+      <div class="nav-section-title" style="margin-top:.5rem;">BOSHQA</div>
+      <a href="family.html" class="nav-item"><span class="nav-icon">👨‍👩‍👧</span> Oila Budjeti</a>
+      <a href="notifications.html" class="nav-item"><span class="nav-icon">🔔</span> Bildirishnomalar</a>
+      <a href="settings.html" class="nav-item"><span class="nav-icon">⚙️</span> Sozlamalar</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="user-avatar" id="sidebarAvatar">U</div>
+        <div><div class="user-name" id="sidebarName">Foydalanuvchi</div><div class="user-plan">Free Plan</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <button class="topbar-btn d-md-none" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+      <div class="topbar-title">
+        <h2>🤖 AI Moliyaviy Yordamchi</h2>
+        <p>Sizning shaxsiy moliyaviy maslahatchi</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" onclick="clearChat()" style="padding:.5rem 1rem;font-size:.8rem;border-radius:10px;">
+          <i class="fa fa-trash me-1"></i> Tozalash
+        </button>
+        <button class="topbar-btn" onclick="toggleTheme()"><i class="fa fa-moon"></i></button>
+      </div>
+    </div>
+
+    <div class="chat-layout">
+      <div class="chat-container">
+        <!-- Chat Sidebar Prompts (desktop) -->
+        <div class="chat-sidebar d-none d-lg-block">
+          <div class="sidebar-prompt-group">
+            <div class="sidebar-prompt-title">💰 Moliya</div>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Bu oy nimaga eng ko\'p pul sarfladim?')">Bu oy nimaga sarfladim?</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Oylik xarajatlarim qancha?')">Oylik xarajatlar</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Daromadim va xarajatim nisbati qanday?')">Daromad vs Xarajat</button>
+          </div>
+          <div class="sidebar-prompt-group">
+            <div class="sidebar-prompt-title">📊 Tahlil</div>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Transport xarajatlarimni tahlil qil')">Transport xarajatlari</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Oziq-ovqatga qancha sarfladim?')">Oziq-ovqat xarajatlari</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Kafelarga qancha sarfladim?')">Kafe xarajatlari</button>
+          </div>
+          <div class="sidebar-prompt-group">
+            <div class="sidebar-prompt-title">💡 Maslahat</div>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Qanday tejash mumkin?')">Tejash usullari</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Kelasi oy uchun byudjet rejasi qil')">Byudjet rejasi</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Investitsiya fikirlaring?')">Investitsiya</button>
+          </div>
+          <div class="sidebar-prompt-group">
+            <div class="sidebar-prompt-title">🎯 Maqsadlar</div>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('Maqsadlarimga qachon erishaman?')">Maqsad muddati</button>
+            <button class="sidebar-prompt-btn" onclick="sendQuick('5 mln so\'m yig\'ish uchun necha oy kerak?')">Maqsad hисоbi</button>
+          </div>
+        </div>
+
+        <!-- Chat Main -->
+        <div class="chat-main">
+          <div class="chat-messages" id="chatMessages">
+            <!-- Welcome Message -->
+            <div style="text-align:center;padding:2rem 1rem;">
+              <div style="font-size:3.5rem;margin-bottom:1rem;">🤖</div>
+              <h3 style="font-weight:700;color:var(--text-primary);margin-bottom:.5rem;">Salom! Men Smart Budget AI</h3>
+              <p style="color:var(--text-secondary);font-size:.95rem;max-width:400px;margin:0 auto;">Sizning moliyaviy maslahatchiingizman. Xarajatlaringiz, daromadlaringiz va maqsadlaringiz haqida savol bering!</p>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <div class="quick-prompts d-lg-none">
+              <button class="quick-prompt" onclick="sendQuick('Bu oy nimaga sarfladim?')">💰 Bu oy xarajatlar</button>
+              <button class="quick-prompt" onclick="sendQuick('Qanday tejash mumkin?')">💡 Tejash usullari</button>
+              <button class="quick-prompt" onclick="sendQuick('Byudjet rejasi qil')">📊 Byudjet</button>
+            </div>
+            <div class="chat-input-row">
+              <textarea class="chat-textarea" id="chatInput" rows="1" placeholder="Savolingizni yozing... (Enter = yuborish)" onkeydown="handleEnter(event)" oninput="autoResize(this)"></textarea>
+              <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">
+                <i class="fa fa-paper-plane"></i>
+              </button>
+            </div>
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <span style="font-size:.7rem;color:var(--text-muted)">🔒 Ma'lumotlaringiz xavfsiz</span>
+              <span style="font-size:.7rem;color:var(--text-muted)">·</span>
+              <span style="font-size:.7rem;color:var(--text-muted)">Powered by Gemini AI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/api.js"></script>
+<script>
+requireAuth();
+let isTyping = false;
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadUser();
+  loadChatHistory();
+});
+
+async function loadUser() {
+  try {
+    const user = await API.get('/auth/me/');
+    const name = user.first_name || user.email.split('@')[0];
+    document.getElementById('sidebarName').textContent = name;
+    document.getElementById('sidebarAvatar').textContent = name[0].toUpperCase();
+  } catch(e) {}
+}
+
+async function loadChatHistory() {
+  try {
+    const history = await API.get('/ai/history/');
+    if (history && history.length > 0) {
+      document.getElementById('chatMessages').innerHTML = '';
+      history.forEach(msg => appendMessage(msg.role, msg.message, msg.created_at));
+      scrollToBottom();
+    }
+  } catch(e) {}
+}
+
+function handleEnter(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg || isTyping) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Remove welcome message
+  const container = document.getElementById('chatMessages');
+  if (container.querySelector('div[style*="text-align:center"]')) {
+    container.innerHTML = '';
+  }
+
+  appendMessage('user', msg);
+  showTyping();
+
+  try {
+    const res = await API.post('/ai/chat/', { message: msg });
+    hideTyping();
+    appendMessage('assistant', res.message);
+  } catch(e) {
+    hideTyping();
+    appendMessage('assistant', 'Kechirasiz, hozir javob bera olmayapman. Iltimos, qayta urinib ko\'ring.');
+  }
+  scrollToBottom();
+}
+
+function sendQuick(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function appendMessage(role, content, time = null) {
+  const container = document.getElementById('chatMessages');
+  const isUser = role === 'user';
+  const timeStr = time ? new Date(time).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }) : new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+  const div = document.createElement('div');
+  div.style.display = 'flex';
+  div.style.flexDirection = 'column';
+  div.style.alignItems = isUser ? 'flex-end' : 'flex-start';
+
+  div.innerHTML = `
+    ${!isUser ? '<div style="font-size:1.5rem;margin-bottom:4px">🤖</div>' : ''}
+    <div class="chat-bubble ${isUser ? 'user' : 'ai'}">${formatAIText(content)}</div>
+    <div class="msg-time ${isUser ? '' : 'ai'}">${timeStr}</div>
+  `;
+  container.appendChild(div);
+  scrollToBottom();
+}
+
+function formatAIText(text) {
+  return text
+    .replace(/\n/g, '<br>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+}
+
+function showTyping() {
+  isTyping = true;
+  document.getElementById('sendBtn').disabled = true;
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.id = 'typingIndicator';
+  div.style.display = 'flex';
+  div.style.alignItems = 'flex-start';
+  div.innerHTML = `
+    <div style="font-size:1.5rem;margin-right:8px;margin-bottom:4px">🤖</div>
+    <div class="chat-bubble ai" style="padding:.75rem 1rem">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  scrollToBottom();
+}
+
+function hideTyping() {
+  isTyping = false;
+  document.getElementById('sendBtn').disabled = false;
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('chatMessages');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function clearChat() {
+  if (!confirm('Suhbat tarixini tozalashni istaysizmi?')) return;
+  try { await API.delete('/ai/history/'); } catch(e) {}
+  document.getElementById('chatMessages').innerHTML = `
+    <div style="text-align:center;padding:2rem 1rem;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🤖</div>
+      <h3 style="font-weight:700;color:var(--text-primary);margin-bottom:.5rem;">Suhbat tozalandi!</h3>
+      <p style="color:var(--text-secondary)">Yangi suhbat boshlang.</p>
+    </div>`;
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+  document.getElementById('sidebarOverlay').classList.toggle('active');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarOverlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
+
